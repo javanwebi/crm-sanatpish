@@ -12,7 +12,7 @@ CREATE ROLE crm_ci_unprivileged NOLOGIN;
 SET ROLE crm_ci_unprivileged;
 DO $$ BEGIN
   IF has_schema_privilege(current_user, 'crm', 'USAGE') THEN RAISE EXCEPTION 'CRM schema leaked to PUBLIC'; END IF;
-  IF has_table_privilege(current_user, 'crm.contacts', 'SELECT') THEN RAISE EXCEPTION 'Contacts leaked to PUBLIC'; END IF;
+  IF EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='crm' AND c.relname='contacts' AND has_table_privilege(current_user,c.oid,'SELECT')) THEN RAISE EXCEPTION 'Contacts leaked to PUBLIC'; END IF;
 END $$;
 RESET ROLE;
 DROP ROLE crm_ci_unprivileged;
